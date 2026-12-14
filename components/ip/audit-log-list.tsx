@@ -39,7 +39,7 @@ export function AuditLogList({ logs }: AuditLogListProps) {
               {actionLabels[log.action_type] || log.action_type}
             </span>
             <span className="text-xs text-muted-foreground">
-              {new Date(log.created_at).toLocaleString("ko-KR")}
+              {log.created_at ? new Date(log.created_at).toLocaleString("ko-KR") : "-"}
             </span>
           </div>
           <div className="text-xs text-muted-foreground">

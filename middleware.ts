@@ -1,19 +1,11 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient, type SetAllCookies } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 
-type CookieToSet = {
-  name: string;
-  value: string;
-  options: CookieOptions;
-};
-
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  });
+  // Keep every write until we know whether the final response is a redirect.
+  const cookiesToSet: Parameters<SetAllCookies>[0] = [];
+  const headers = new Headers();
 
   const { supabaseUrl, supabaseAnonKey } = getPublicEnv();
   const supabase = createServerClient(
@@ -24,17 +16,13 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet: CookieToSet[]) {
-          cookiesToSet.forEach(({ name, value }) =>
+        setAll(cookies, cacheHeaders) {
+          cookies.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+          cookiesToSet.push(...cookies);
+          Object.entries(cacheHeaders).forEach(([key, value]) =>
+            headers.set(key, value)
           );
         },
       },
@@ -51,20 +39,24 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith(path)
   );
 
-  if (isProtectedPath && !user) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
   // 이미 로그인된 사용자가 auth 페이지 접근 시 리다이렉트
   const authPaths = ["/login"];
   const isAuthPath = authPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );
 
-  if (isAuthPath && user) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  let response: NextResponse;
+  if (isProtectedPath && !user) {
+    response = NextResponse.redirect(new URL("/login", request.url), { headers });
+  } else if (isAuthPath && user) {
+    response = NextResponse.redirect(new URL("/dashboard", request.url), { headers });
+  } else {
+    response = NextResponse.next({ request: { headers: request.headers }, headers });
   }
 
+  cookiesToSet.forEach(({ name, value, options }) =>
+    response.cookies.set(name, value, options)
+  );
   return response;
 }
 

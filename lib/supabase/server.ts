@@ -3,15 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { Database } from "@/lib/types/database";
 import { getPublicEnv } from "@/lib/env";
-import type { CookieOptions } from "@supabase/ssr";
 
-type CookieToSet = {
-  name: string;
-  value: string;
-  options: CookieOptions;
-};
-
-export async function createClient() {
+export async function createClient(responseHeaders?: Headers) {
   const cookieStore = await cookies();
   const { supabaseUrl, supabaseAnonKey } = getPublicEnv();
 
@@ -23,7 +16,12 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(cookiesToSet: CookieToSet[]) {
+        setAll(cookiesToSet, cacheHeaders) {
+          if (responseHeaders) {
+            Object.entries(cacheHeaders).forEach(([key, value]) =>
+              responseHeaders.set(key, value)
+            );
+          }
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options)

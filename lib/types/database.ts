@@ -225,6 +225,22 @@ export type Database = {
         Args: { p_subnet_id: string }
         Returns: undefined
       }
+      search_ip_addresses: {
+        Args: {
+          p_status?: string | null
+          p_subnet_id?: string | null
+          p_description?: string | null
+          p_ip_address?: string | null
+          p_limit?: number
+          p_offset?: number
+          p_sort?: string
+        }
+        Returns: (IpAddress & {
+          subnet_cidr: string | null
+          subnet_name: string | null
+          total_count: number
+        })[]
+      }
     }
     Enums: {
       [_ in never]: never

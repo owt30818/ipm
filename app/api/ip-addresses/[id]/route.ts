@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import type { TablesUpdate } from "@/lib/types/database";
 import { getSessionProfile } from "@/lib/auth/session";
 import { canDelete, canManage, NO_PERMISSION_DELETE, NO_PERMISSION_MANAGE } from "@/lib/roles";
 import { toKoreanError } from "@/lib/errors";
@@ -63,7 +64,7 @@ export async function PATCH(
     const supabase = await createClient();
 
     // 업데이트 데이터 구성
-    const updateData: Record<string, unknown> = {};
+    const updateData: TablesUpdate<"ip_addresses"> = {};
     if (status !== undefined) updateData.status = status;
     if (description !== undefined) updateData.description = description;
     if (allocated_to !== undefined) updateData.allocated_to = allocated_to;

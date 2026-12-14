@@ -250,7 +250,7 @@ export function IpDetailDialog({
                 <div className="flex items-start gap-2">
                   <span className="text-sm text-muted-foreground w-20">생성일:</span>
                   <span className="text-sm">
-                    {new Date(ip.created_at).toLocaleDateString("ko-KR")}
+                    {ip.created_at ? new Date(ip.created_at).toLocaleDateString("ko-KR") : "-"}
                   </span>
                 </div>
               </div>

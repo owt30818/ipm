@@ -54,19 +54,7 @@ async function getIpAddresses(filters: FilterParams) {
 
     // RPC 결과를 기존 형식으로 변환
     const count = data?.[0]?.total_count ?? 0;
-    const formattedData = (data ?? []).map((row: {
-        id: string;
-        subnet_id: string;
-        ip_address: string;
-        status: string;
-        description: string | null;
-        allocated_to: string | null;
-        allocated_at: string | null;
-        created_at: string;
-        updated_at: string;
-        subnet_cidr: string;
-        subnet_name: string;
-    }) => ({
+    const formattedData = (data ?? []).map((row) => ({
         id: row.id,
         subnet_id: row.subnet_id,
         ip_address: row.ip_address,
@@ -76,11 +64,11 @@ async function getIpAddresses(filters: FilterParams) {
         allocated_at: row.allocated_at,
         created_at: row.created_at,
         updated_at: row.updated_at,
-        subnet: {
+        subnet: row.subnet_cidr !== null && row.subnet_name !== null ? {
             id: row.subnet_id,
             cidr: row.subnet_cidr,
             name: row.subnet_name,
-        },
+        } : null,
     }));
 
     return { data: formattedData, count: Number(count), error: null };
