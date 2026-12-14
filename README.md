@@ -35,7 +35,7 @@ IPM SaaS는 기업 환경에서 IP 주소를 효율적으로 관리하기 위한
 
 ### 사전 요구사항
 
-- Node.js 20+ (Docker 이미지는 Node 22 사용)
+- Node.js 26 LTS (운영 Docker 이미지와 동일한 26.15.0 권장)
 - Docker
 - Supabase CLI
 

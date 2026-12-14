@@ -1,5 +1,5 @@
 # Stage 1: Dependencies
-FROM node:22.24.0-alpine AS deps
+FROM node:26.15.0-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
@@ -7,7 +7,7 @@ COPY package.json package-lock.json* ./
 RUN npm ci
 
 # Stage 2: Builder
-FROM node:22.24.0-alpine AS builder
+FROM node:26.15.0-alpine AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -27,7 +27,7 @@ ENV NODE_ENV=production
 RUN mkdir -p public && npm run build
 
 # Stage 3: Runner
-FROM node:22.24.0-alpine AS runner
+FROM node:26.15.0-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -36,10 +36,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# The app only runs `node server.js`. Drop the base image's npm/yarn so their
-# bundled dependencies are not in the image (Trivy flags them as "image npm")
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-    /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+# The app only runs `node server.js`. Remove npm and its bundled dependencies.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
